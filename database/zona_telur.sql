@@ -141,3 +141,6 @@ INSERT INTO produk (kode, nama, deskripsi, harga, stok, satuan, gambar, lencana,
 -- WAJIB diganti setelah instalasi (lihat PETUNJUK-INSTALASI.md)
 INSERT INTO pengguna (peran, nama, username, email, telepon, sandi) VALUES
 ('admin', 'Admin Zona Telur', 'admin', NULL, '', '$2y$10$VPZPDr8QMSXLgta2U8WlQuVHHLJCZIG0cDQpcwlaCJIT5NP9HczRK');
+
+ALTER TABLE produk
+  ADD COLUMN stok INT UNSIGNED NOT NULL DEFAULT 0 AFTER harga;
