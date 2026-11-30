@@ -38,6 +38,7 @@ CREATE TABLE IF NOT EXISTS produk (
   nama          VARCHAR(100) NOT NULL,
   deskripsi     VARCHAR(255) NOT NULL DEFAULT '',
   harga         INT UNSIGNED NOT NULL,
+  stok          INT UNSIGNED NOT NULL DEFAULT 0,   -- sisa stok; 0 = habis, tidak bisa dipesan
   satuan        VARCHAR(20)  NOT NULL DEFAULT 'mika',
   gambar        VARCHAR(150) NOT NULL DEFAULT '',
   lencana       VARCHAR(30)  NULL,
@@ -131,10 +132,10 @@ CREATE TABLE IF NOT EXISTS batas_akses (
 -- ---------------------------------------------------------
 -- Data awal
 -- ---------------------------------------------------------
-INSERT INTO produk (kode, nama, deskripsi, harga, satuan, gambar, lencana, gambar_penuh, dapat_poin, bisa_bonus, urutan) VALUES
-('pindang', 'Telur Pindang', 'Bumbu meresap hingga ke dalam, gurih dan wangi rempah. Mika isi 3 butir.', 12000, 'mika',  'Assets/telur-pindang.jpg', 'Favorit', 0, 1, 1, 1),
-('asin',    'Telur Asin',    'Asin gurih merata dengan kuning telur berminyak. Mika isi 3 butir.',      13000, 'mika',  'Assets/telur-asin.jpg',    NULL,      0, 1, 1, 2),
-('mentah',  'Telur Mentah',  'Telur ayam segar untuk kebutuhan dapur, kue, atau usaha kuliner.',        50000, 'butir', 'Assets/telur-mentah.jpg',  NULL,      1, 1, 0, 3);
+INSERT INTO produk (kode, nama, deskripsi, harga, stok, satuan, gambar, lencana, gambar_penuh, dapat_poin, bisa_bonus, urutan) VALUES
+('pindang', 'Telur Pindang', 'Bumbu meresap hingga ke dalam, gurih dan wangi rempah. Mika isi 3 butir.', 12000, 50, 'mika',  'Assets/telur-pindang.jpg', 'Favorit', 0, 1, 1, 1),
+('asin',    'Telur Asin',    'Asin gurih merata dengan kuning telur berminyak. Mika isi 3 butir.',      13000, 50, 'mika',  'Assets/telur-asin.jpg',    NULL,      0, 1, 1, 2),
+('mentah',  'Telur Mentah',  'Telur ayam segar untuk kebutuhan dapur, kue, atau usaha kuliner.',        50000, 50, 'butir', 'Assets/telur-mentah.jpg',  NULL,      1, 1, 0, 3);
 
 -- Akun admin bawaan: username "admin", kata sandi "admin123"
 -- WAJIB diganti setelah instalasi (lihat PETUNJUK-INSTALASI.md)

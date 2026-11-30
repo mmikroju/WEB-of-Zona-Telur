@@ -444,3 +444,44 @@ select:hover,
   color: var(--merah);
   font-weight: 700;
 }
+
+/* Stok produk */
+.isi-stok {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.isi-stok input {
+  width: 6.5rem;
+  padding: 0.45rem 0.7rem;
+  border: 1.5px solid var(--garis);
+  border-radius: 10px;
+  font: 600 0.9rem "DM Sans", sans-serif;
+}
+
+.tombol.kecil {
+  padding: 0.4rem 1rem;
+  font-size: 0.75rem;
+}
+
+.lencana-stok {
+  display: inline-block;
+  margin-left: 0.3rem;
+  padding: 0.15rem 0.6rem;
+  border-radius: 999px;
+  font-size: 0.7rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #fff;
+}
+
+.lencana-stok.habis { background: var(--merah); }
+.lencana-stok.tipis { background: #b7791f; }
+
+/* Tombol batal di kartu pesanan member */
+.pesanan .tombol-hapus {
+  margin-top: 0.7rem;
+}

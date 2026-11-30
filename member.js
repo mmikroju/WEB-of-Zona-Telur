@@ -74,6 +74,24 @@ function tampilkanRiwayat() {
     bawah.appendChild(el("strong", "", formatRupiah(p.total)));
     kartu.appendChild(bawah);
 
+    // Pesanan yang belum diproses admin masih bisa dibatalkan
+    if (p.status === "Baru") {
+      const batal = el("button", "tombol-hapus", "Batalkan pesanan");
+      batal.type = "button";
+      batal.addEventListener("click", async function () {
+        if (!confirm("Batalkan pesanan " + p.kode + "?")) return;
+        batal.disabled = true;
+        try {
+          await api("api/batal_pesanan.php", { kode: p.kode });
+          tampilkanToast("Pesanan dibatalkan.");
+        } catch (err) {
+          tanganiGalat(err);
+        }
+        muatData();
+      });
+      kartu.appendChild(batal);
+    }
+
     wadah.appendChild(kartu);
   });
 }

@@ -27,6 +27,18 @@ foreach ($pdo->query(
     $terlaris[] = ['nama' => $r['nama'], 'jumlah' => (int) $r['jumlah']];
 }
 
+// ---- Stok produk ----
+$stok = [];
+foreach ($pdo->query('SELECT id, nama, satuan, stok, aktif FROM produk ORDER BY urutan, id')->fetchAll() as $p) {
+    $stok[] = [
+        'id'     => (int) $p['id'],
+        'nama'   => $p['nama'],
+        'satuan' => $p['satuan'],
+        'stok'   => (int) $p['stok'],
+        'aktif'  => (bool) $p['aktif'],
+    ];
+}
+
 // ---- Member beserta jumlah pesanan dan saldo poin ----
 $member = [];
 foreach ($pdo->query(
@@ -73,6 +85,7 @@ json_keluar([
         'member'     => $jumlahMember,
     ],
     'terlaris'  => $terlaris,
+    'produk'    => $stok,
     'pesanan'   => $pesanan,
     'member'    => $member,
     'penukaran' => $penukaran,

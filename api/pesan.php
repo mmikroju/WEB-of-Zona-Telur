@@ -70,6 +70,23 @@ $idUser = ($u && $u['peran'] === 'member') ? (int) $u['id'] : null;
 $pdo = db();
 $pdo->beginTransaction();
 try {
+    // Kurangi stok secara atomik. Jika stok kurang, seluruh pesanan dibatalkan.
+    // Diurutkan per id produk agar dua pesanan bersamaan tidak saling mengunci.
+    usort($baris, fn($a, $b) => $a['produk_id'] <=> $b['produk_id']);
+    $kurangi = $pdo->prepare('UPDATE produk SET stok = stok - ? WHERE id = ? AND stok >= ?');
+    foreach ($baris as $b) {
+        $kurangi->execute([$b['jumlah'], $b['produk_id'], $b['jumlah']]);
+        if ($kurangi->rowCount() === 0) {
+            $pdo->rollBack();
+            $st = $pdo->prepare('SELECT stok FROM produk WHERE id = ?');
+            $st->execute([$b['produk_id']]);
+            $sisa = (int) $st->fetchColumn();
+            galat($sisa > 0
+                ? $b['nama'] . ' tinggal ' . $sisa . ' ' . $b['satuan'] . '. Kurangi jumlahnya lalu coba lagi.'
+                : $b['nama'] . ' sudah habis. Hapus dari keranjang lalu coba lagi.', 409);
+        }
+    }
+
     // Kode pesanan acak; ulangi jika kebetulan bentrok
     $idPesanan = 0;
     $kodePesanan = '';

@@ -49,6 +49,7 @@ $admin = halaman_wajib('admin'); // bukan admin -> dikembalikan ke beranda
     <div class="tab-bar" role="tablist">
       <button type="button" role="tab" data-tab="ringkasan">Ringkasan</button>
       <button type="button" role="tab" data-tab="pesanan">Pesanan</button>
+      <button type="button" role="tab" data-tab="stok" id="tabStok">Stok</button>
       <button type="button" role="tab" data-tab="member">Member</button>
       <button type="button" role="tab" data-tab="penukaran" id="tabPenukaran">Penukaran Poin</button>
       <button type="button" role="tab" data-tab="akun">Akun</button>
@@ -90,6 +91,26 @@ $admin = halaman_wajib('admin'); // bukan admin -> dikembalikan ke beranda
               <tr><th>Tanggal</th><th>Pelanggan</th><th>Pesanan</th><th>Total</th><th>Pengambilan</th><th>Status</th></tr>
             </thead>
             <tbody id="isiPesanan"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- Stok produk -->
+    <section class="tab-panel" id="tab-stok" hidden>
+      <div class="panel">
+        <div class="panel-kepala"><h2>Stok produk</h2></div>
+        <p class="petunjuk" style="text-align:left">
+          <b>Tambah</b> untuk isi ulang stok. <b>Atur</b> untuk mengganti stok sesuai hasil hitung fisik.
+          Stok berkurang otomatis saat ada pesanan dan kembali jika pesanan dibatalkan.
+          Produk dengan stok 0 tidak bisa dimasukkan ke keranjang.
+        </p>
+        <div class="tabel-bungkus">
+          <table class="tabel">
+            <thead>
+              <tr><th>Produk</th><th>Sisa stok</th><th>Isi stok</th></tr>
+            </thead>
+            <tbody id="isiStok"></tbody>
           </table>
         </div>
       </div>

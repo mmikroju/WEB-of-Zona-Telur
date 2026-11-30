@@ -1283,3 +1283,29 @@ footer p {
 .pesanan-sukses .tombol {
   margin-top: 1.2rem;
 }
+
+/* ---------- Stok produk di menu ---------- */
+.stok-info {
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--teks-lembut);
+}
+
+.stok-info.tipis { color: #b7791f; }
+.stok-info.habis { color: var(--merah); }
+
+.kartu-menu.habis .menu-foto img { filter: grayscale(1); opacity: 0.55; }
+.kartu-menu.habis .qty { opacity: 0.45; }
+
+.lencana.lencana-habis { background: var(--gelap); }
+
+.tombol:disabled,
+.tombol:disabled:hover {
+  background: #b9b1a6;
+  border-color: #b9b1a6;
+  color: #fff;
+  cursor: not-allowed;
+  transform: none;
+}
+
+.qty button:disabled { cursor: not-allowed; opacity: 0.4; }

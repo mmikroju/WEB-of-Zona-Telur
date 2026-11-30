@@ -2,7 +2,7 @@
 require_once __DIR__ . '/includes/bootstrap.php';
 
 $userSekarang = data_publik(pengguna_sekarang());
-$daftarProduk = db()->query('SELECT kode, nama, deskripsi, harga, satuan, gambar, lencana, gambar_penuh FROM produk WHERE aktif = 1 ORDER BY urutan, id')->fetchAll();
+$daftarProduk = db()->query('SELECT kode, nama, deskripsi, harga, stok, satuan, gambar, lencana, gambar_penuh FROM produk WHERE aktif = 1 ORDER BY urutan, id')->fetchAll();
 ?>
 <!DOCTYPE html>
 <html lang="id">
@@ -19,11 +19,11 @@ $daftarProduk = db()->query('SELECT kode, nama, deskripsi, harga, satuan, gambar
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 
-  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="style.css?v=<?= filemtime(__DIR__ . '/style.css') ?>">
   <script>window.ZT_USER = <?= json_encode($userSekarang, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>;</script>
-  <script src="api.js" defer></script>
-  <script src="script.js" defer></script>
-  <script src="auth.js" defer></script>
+  <script src="api.js?v=<?= filemtime(__DIR__ . '/api.js') ?>" defer></script>
+  <script src="script.js?v=<?= filemtime(__DIR__ . '/script.js') ?>" defer></script>
+  <script src="auth.js?v=<?= filemtime(__DIR__ . '/auth.js') ?>" defer></script>
 </head>
 <body>
 
@@ -105,10 +105,13 @@ $daftarProduk = db()->query('SELECT kode, nama, deskripsi, harga, satuan, gambar
 
       <div class="grid-menu">
 <?php foreach ($daftarProduk as $p): ?>
-        <article class="kartu-menu" data-id="<?= e($p['kode']) ?>" data-nama="<?= e($p['nama']) ?>" data-harga="<?= (int) $p['harga'] ?>" data-satuan="<?= e($p['satuan']) ?>" data-gambar="<?= e($p['gambar']) ?>">
+        <?php $habis = (int) $p['stok'] <= 0; ?>
+        <article class="kartu-menu<?= $habis ? ' habis' : '' ?>" data-id="<?= e($p['kode']) ?>" data-nama="<?= e($p['nama']) ?>" data-harga="<?= (int) $p['harga'] ?>" data-stok="<?= (int) $p['stok'] ?>" data-satuan="<?= e($p['satuan']) ?>" data-gambar="<?= e($p['gambar']) ?>">
           <div class="menu-foto">
             <img<?= $p['gambar_penuh'] ? ' class="isi-penuh"' : '' ?> src="<?= e($p['gambar']) ?>" alt="<?= e($p['nama']) ?>">
-<?php if ($p['lencana']): ?>
+<?php if ($habis): ?>
+            <span class="lencana lencana-habis">Habis</span>
+<?php elseif ($p['lencana']): ?>
             <span class="lencana"><?= e($p['lencana']) ?></span>
 <?php endif; ?>
           </div>
@@ -116,13 +119,14 @@ $daftarProduk = db()->query('SELECT kode, nama, deskripsi, harga, satuan, gambar
             <h3><?= e($p['nama']) ?></h3>
             <p><?= e($p['deskripsi']) ?></p>
             <div class="harga"><?= e(rupiah((int) $p['harga'])) ?> <small>/ <?= e($p['satuan']) ?></small></div>
+            <div class="stok-info<?= $habis ? ' habis' : ((int) $p['stok'] <= 10 ? ' tipis' : '') ?>" aria-live="polite"><?= $habis ? 'Stok habis' : 'Sisa stok: ' . (int) $p['stok'] . ' ' . e($p['satuan']) ?></div>
             <div class="menu-aksi">
               <div class="qty">
-                <button type="button" class="kurang" aria-label="Kurangi">−</button>
+                <button type="button" class="kurang" aria-label="Kurangi"<?= $habis ? ' disabled' : '' ?>>−</button>
                 <span class="angka">1</span>
-                <button type="button" class="tambah" aria-label="Tambah">+</button>
+                <button type="button" class="tambah" aria-label="Tambah"<?= $habis ? ' disabled' : '' ?>>+</button>
               </div>
-              <button type="button" class="tombol masuk-keranjang">+ KERANJANG</button>
+              <button type="button" class="tombol masuk-keranjang"<?= $habis ? ' disabled' : '' ?>><?= $habis ? 'STOK HABIS' : '+ KERANJANG' ?></button>
             </div>
           </div>
         </article>

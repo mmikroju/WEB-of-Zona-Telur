@@ -98,8 +98,11 @@ semuaKartu.forEach(function (kartu) {
 
   tombolTambah.addEventListener("click", function () {
     let jumlah = Number(angka.textContent);
-    if (jumlah < 99) {
+    // Batas: 99 per pesanan dan tidak melebihi stok yang belum masuk keranjang
+    if (jumlah < 99 && jumlah < stokTersedia(kartu.dataset.id)) {
       angka.textContent = jumlah + 1;
+    } else if (jumlah >= stokTersedia(kartu.dataset.id)) {
+      tampilkanToast("Stok " + kartu.dataset.nama + " hanya " + kartu.dataset.stok + " " + kartu.dataset.satuan);
     }
   });
 
@@ -111,14 +114,88 @@ semuaKartu.forEach(function (kartu) {
       harga: Number(kartu.dataset.harga),
       satuan: kartu.dataset.satuan,
       gambar: kartu.dataset.gambar,
+      stok: Number(kartu.dataset.stok),
     };
     const jumlah = Number(angka.textContent);
+
+    // Stok habis atau jumlah melebihi sisa stok: tolak
+    if (produk.stok <= 0) {
+      tampilkanToast(produk.nama + " sedang habis");
+      return;
+    }
+    if (jumlah > stokTersedia(produk.id)) {
+      tampilkanToast("Stok " + produk.nama + " tinggal " + produk.stok + " " + produk.satuan + ", sebagian sudah di keranjang");
+      return;
+    }
 
     masukKeranjang(produk, jumlah);
     angka.textContent = 1; // kembalikan ke 1
     tampilkanToast(produk.nama + " ditambahkan ke keranjang");
   });
+
+  segarkanKartu(kartu);
 });
+
+// ---------- Stok ----------
+// Stok disimpan di data-stok pada kartu (dari database saat halaman dimuat).
+// Server tetap memeriksa ulang saat pesanan dikirim.
+function cariKartu(id) {
+  for (let i = 0; i < semuaKartu.length; i++) {
+    if (semuaKartu[i].dataset.id === id) return semuaKartu[i];
+  }
+  return null;
+}
+
+function jumlahDiKeranjang(id) {
+  for (let i = 0; i < keranjang.length; i++) {
+    if (keranjang[i].id === id) return keranjang[i].jumlah;
+  }
+  return 0;
+}
+
+// Sisa yang masih boleh ditambahkan ke keranjang
+function stokTersedia(id) {
+  const kartu = cariKartu(id);
+  if (!kartu) return 0;
+  return Math.max(0, Number(kartu.dataset.stok) - jumlahDiKeranjang(id));
+}
+
+// Perbarui tampilan kartu: sisa stok, lencana Habis, tombol nonaktif
+function segarkanKartu(kartu) {
+  const stok = Number(kartu.dataset.stok);
+  const habis = stok <= 0;
+  const info = kartu.querySelector(".stok-info");
+  const angka = kartu.querySelector(".angka");
+  const foto = kartu.querySelector(".menu-foto");
+  let lencanaHabis = foto.querySelector(".lencana-habis");
+
+  info.className = "stok-info" + (habis ? " habis" : stok <= 10 ? " tipis" : "");
+  info.textContent = habis ? "Stok habis" : "Sisa stok: " + stok + " " + kartu.dataset.satuan;
+
+  kartu.classList.toggle("habis", habis);
+  kartu.querySelector(".kurang").disabled = habis;
+  kartu.querySelector(".tambah").disabled = habis;
+
+  const tombol = kartu.querySelector(".masuk-keranjang");
+  tombol.disabled = habis;
+  tombol.textContent = habis ? "STOK HABIS" : "+ KERANJANG";
+
+  if (habis) {
+    angka.textContent = 1;
+    if (!lencanaHabis) {
+      lencanaHabis = document.createElement("span");
+      lencanaHabis.className = "lencana lencana-habis";
+      lencanaHabis.textContent = "Habis";
+      foto.appendChild(lencanaHabis);
+      const lencanaLama = foto.querySelector(".lencana:not(.lencana-habis)");
+      if (lencanaLama) lencanaLama.hidden = true;
+    }
+  } else if (lencanaHabis) {
+    lencanaHabis.remove();
+    const lencanaLama = foto.querySelector(".lencana");
+    if (lencanaLama) lencanaLama.hidden = false;
+  }
+}
 
 // ---------- 5. Mengelola isi keranjang ----------
 function masukKeranjang(produk, jumlah) {
@@ -141,6 +218,11 @@ function masukKeranjang(produk, jumlah) {
 }
 
 function ubahJumlah(id, perubahan) {
+  // Menambah di keranjang tidak boleh melebihi stok
+  if (perubahan > 0 && stokTersedia(id) < perubahan) {
+    tampilkanToast("Stok tidak mencukupi");
+    return;
+  }
   for (let i = 0; i < keranjang.length; i++) {
     if (keranjang[i].id === id) {
       keranjang[i].jumlah = keranjang[i].jumlah + perubahan;
@@ -278,6 +360,14 @@ formPesan.addEventListener("submit", async function (e) {
     });
 
     tampilkanSukses(hasil);
+    // Stok di server sudah berkurang: samakan tampilan kartu
+    keranjang.forEach(function (b) {
+      const kartu = cariKartu(b.id);
+      if (kartu) {
+        kartu.dataset.stok = Math.max(0, Number(kartu.dataset.stok) - b.jumlah);
+        segarkanKartu(kartu);
+      }
+    });
     keranjang = [];
     tampilkanKeranjang();
     formPesan.reset();
@@ -285,6 +375,7 @@ formPesan.addEventListener("submit", async function (e) {
     isiDataMember(); // member: isi lagi nama & nomor untuk pesanan berikutnya
   } catch (err) {
     pesanError.textContent = err.message;
+    if (err.status === 409) pesanError.textContent += " (Muat ulang halaman untuk melihat stok terbaru.)";
   } finally {
     tombolKirim.disabled = false;
     tombolKirim.textContent = "KIRIM PESANAN";

@@ -29,4 +29,4 @@ define('BATAS_PESAN_MENIT', 60);
 
 // ----- Lainnya -----
 define('NOMOR_WA', '6289529399731');  // dipakai untuk tombol konfirmasi penukaran
-define('TAMPILKAN_GALAT', false);     // true hanya saat pengembangan
+define('TAMPILKAN_GALAT', true);     // true hanya saat pengembangan

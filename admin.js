@@ -29,6 +29,7 @@ function tampilkanSemua() {
   tampilkanTerlaris();
   tampilkanTerbaru();
   tampilkanPesanan();
+  tampilkanStok();
   tampilkanMember();
   tampilkanPenukaran();
 }
@@ -245,6 +246,68 @@ function tampilkanPenukaran() {
     tr.appendChild(selectStatus(STATUS_TUKAR, t.status, function (baru) {
       kirimUbah("api/admin/status_tukar.php", { id: t.id, status: baru }, "Status penukaran diubah menjadi " + baru + ".");
     }));
+
+    isi.appendChild(tr);
+  });
+}
+
+// ---------- Stok produk ----------
+function tampilkanStok() {
+  const isi = document.getElementById("isiStok");
+  isi.innerHTML = "";
+
+  // Tandai tab jika ada produk yang habis / menipis
+  const habis = data.produk.filter(function (p) { return p.aktif && p.stok === 0; }).length;
+  document.getElementById("tabStok").textContent = habis > 0 ? "Stok (" + habis + " habis)" : "Stok";
+
+  data.produk.forEach(function (p) {
+    const tr = el("tr");
+
+    const tdNama = el("td");
+    tdNama.appendChild(el("b", "", p.nama));
+    if (!p.aktif) tdNama.appendChild(el("small", "", "Tidak tampil di menu"));
+    tr.appendChild(tdNama);
+
+    const tdStok = el("td", "nowrap", p.stok + " " + p.satuan + " ");
+    if (p.stok === 0) tdStok.appendChild(el("span", "lencana-stok habis", "Habis"));
+    else if (p.stok <= 10) tdStok.appendChild(el("span", "lencana-stok tipis", "Menipis"));
+    tr.appendChild(tdStok);
+
+    const tdAksi = el("td");
+    const form = el("div", "isi-stok");
+    const input = el("input");
+    input.type = "number";
+    input.min = "0";
+    input.max = "100000";
+    input.step = "1";
+    input.placeholder = "Jumlah";
+    input.setAttribute("aria-label", "Jumlah stok " + p.nama);
+
+    const kirim = function (mode) {
+      const jumlah = Number(input.value);
+      if (input.value === "" || !Number.isInteger(jumlah) || jumlah < 0) {
+        tampilkanToast("Isi jumlah dengan angka bulat.");
+        input.focus();
+        return;
+      }
+      if (mode === "atur" && !confirm("Ganti stok " + p.nama + " menjadi " + jumlah + " " + p.satuan + "?")) return;
+      kirimUbah("api/admin/isi_stok.php", { id: p.id, mode: mode, jumlah: jumlah },
+        mode === "tambah" ? "Stok " + p.nama + " ditambah " + jumlah + "." : "Stok " + p.nama + " diatur ke " + jumlah + ".");
+    };
+
+    const tambah = el("button", "tombol kecil", "Tambah");
+    tambah.type = "button";
+    tambah.addEventListener("click", function () { kirim("tambah"); });
+    const atur = el("button", "tombol garis kecil", "Atur");
+    atur.type = "button";
+    atur.addEventListener("click", function () { kirim("atur"); });
+    input.addEventListener("keydown", function (e) { if (e.key === "Enter") kirim("tambah"); });
+
+    form.appendChild(input);
+    form.appendChild(tambah);
+    form.appendChild(atur);
+    tdAksi.appendChild(form);
+    tr.appendChild(tdAksi);
 
     isi.appendChild(tr);
   });
