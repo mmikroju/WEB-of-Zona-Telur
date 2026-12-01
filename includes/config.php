@@ -9,7 +9,7 @@
 define('DB_HOST', 'localhost');
 define('DB_NAME', 'zonatelu_zonatelur');
 define('DB_USER', 'zonatelu_userdb');
-define('DB_PASS', 'PASSWORD_DATABASE_KAMU');
+define('DB_PASS', 'zona_telur123');
 
 // ----- Zona waktu (Lombok = WITA) -----
 define('ZONA_WAKTU', 'Asia/Makassar');
