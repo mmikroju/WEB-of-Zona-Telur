@@ -4,11 +4,11 @@
 -- atau jalankan:  mysql -u root -p < database/zona_telur.sql
 -- =========================================================
 
-CREATE DATABASE IF NOT EXISTS zona_telur
-  CHARACTER SET utf8mb4
-  COLLATE utf8mb4_unicode_ci;
+-- CREATE DATABASE IF NOT EXISTS zona_telur
+--   CHARACTER SET utf8mb4
+--   COLLATE utf8mb4_unicode_ci;
 
-USE zona_telur;
+-- USE zona_telur;
 
 -- ---------------------------------------------------------
 -- Pengguna: admin dan member

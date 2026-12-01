@@ -6,10 +6,10 @@
 // =========================================================
 
 // ----- Database -----
-define('DB_HOST', getenv('ZT_DB_HOST') ?: 'localhost');
-define('DB_NAME', getenv('ZT_DB_NAME') ?: 'zonatelu_zonatelur');
-define('DB_USER', getenv('ZT_DB_USER') ?: 'zonatelu_userdb');
-define('DB_PASS', getenv('ZT_DB_PASS') !== false ? getenv('zona_telur123') : '');
+define('DB_HOST', 'localhost');
+define('DB_NAME', 'zonatelu_zonatelur');
+define('DB_USER', 'zonatelu_userdb');
+define('DB_PASS', 'PASSWORD_DATABASE_KAMU');
 
 // ----- Zona waktu (Lombok = WITA) -----
 define('ZONA_WAKTU', 'Asia/Makassar');
